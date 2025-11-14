@@ -74,7 +74,7 @@ Before you begin, ensure you have the following installed:
 
 ```bash
 git clone <repository-url>
-cd galactic-marketplace
+cd <repository-folder>
 ```
 
 ### 2. Install Dependencies
@@ -85,15 +85,27 @@ yarn install
 
 This will install dependencies for both the client and server workspaces.
 
-### 3. Initialize the Database
+### 3. Set Up Environment Variables
+
+```bash
+cp .env.example .env
+```
+
+The default values in `.env.example` are ready to use - no changes needed!
+
+### 4. Initialize the Database
 
 ```bash
 yarn seed
 ```
 
-This creates and populates the SQLite database with sample products, users, and reviews.
+This creates and populates the SQLite database with:
+- **32 products** across 4 categories
+- **5 spacecraft** with detailed specs
+- **204 product reviews**
+- **Test accounts** (see below)
 
-### 4. Start the Development Servers
+### 5. Start the Development Servers
 
 ```bash
 yarn dev
@@ -105,7 +117,9 @@ This starts both the backend API server and frontend development server concurre
 - **Backend API:** http://localhost:3000
 - **WebSocket:** ws://localhost:3000/ws/inventory
 
-The application should automatically open in your default browser.
+The application should automatically open in your default browser at http://localhost:5173
+
+**That's it!** 🎉 You're ready to start the workshop.
 
 ---
 
@@ -286,10 +300,14 @@ WS_PORT=3001
 
 This application is designed for an AI-assisted coding workshop using Claude Code. See [WORKSHOP.md](./WORKSHOP.md) for detailed task instructions.
 
-### Workshop Tasks
-1. **Add Real-Time Stock Warnings** (15 min) - Add low stock badges to product cards
-2. **Implement Admin Dashboard Filtering** (15 min) - Add product filtering to admin dashboard
-3. **Create Product Comparison Feature** (20 min) - Build a side-by-side product comparison tool
+### Workshop Tasks (90 minutes)
+1. **Create Project Context File** (10 min) - Document the codebase for AI assistance
+2. **Add Real-Time Stock Warnings** (12 min) - Add low stock badges to product cards
+3. **Implement Admin Dashboard Filtering** (12 min) - Add product filtering to admin dashboard
+4. **Create Spacecraft Comparison Feature** (15 min) - Build a side-by-side comparison tool with planning mode
+5. **Add Product Search** (15 min) - Implement search with autocomplete using planning mode
+
+**Ready to start?** Open [WORKSHOP.md](./WORKSHOP.md) for detailed instructions and example prompts!
 
 ---
 
