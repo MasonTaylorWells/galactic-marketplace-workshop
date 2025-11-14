@@ -1,0 +1,26 @@
+{
+  "name": "galactic-marketplace",
+  "version": "1.0.0",
+  "description": "A futuristic e-commerce platform for spaceship parts and interstellar travel",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently \"yarn workspace server dev\" \"yarn workspace client dev\"",
+    "build": "yarn workspace client build && yarn workspace server build",
+    "start": "yarn workspace server start",
+    "server": "yarn workspace server dev",
+    "client": "yarn workspace client dev",
+    "seed": "yarn workspace server seed",
+    "reset-db": "yarn workspace server reset-db"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "yarn": ">=1.22.0"
+  }
+}
