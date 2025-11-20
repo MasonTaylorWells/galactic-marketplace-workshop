@@ -64,6 +64,10 @@
         :product="product"
       />
     </div>
+
+    <!-- Comparison Features -->
+    <CompareButton @open-comparison="showComparisonModal = true" />
+    <ComparisonModal :show="showComparisonModal" @close="showComparisonModal = false" />
   </div>
 </template>
 
@@ -72,6 +76,8 @@ import { ref, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useProductsStore } from '@/stores/products';
 import ProductCard from '@/components/product/ProductCard.vue';
+import CompareButton from '@/components/comparison/CompareButton.vue';
+import ComparisonModal from '@/components/comparison/ComparisonModal.vue';
 import type { ProductFilters } from '@/types';
 
 const route = useRoute();
@@ -82,6 +88,8 @@ const filters = ref<ProductFilters>({
   search: '',
   sort: 'featured'
 });
+
+const showComparisonModal = ref(false);
 
 function applyFilters() {
   const filterParams: ProductFilters = {

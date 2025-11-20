@@ -1,12 +1,14 @@
 <template>
   <div class="glass-card hover:scale-102 hover:border-neon-cyan/30 transition-all duration-300 h-full flex flex-col">
     <!-- Product Image -->
-    <RouterLink :to="`/products/${product.id}`" class="relative overflow-hidden rounded-lg mb-4 bg-black/20 block cursor-pointer">
-      <img
-        :src="product.image_url"
-        :alt="product.name"
-        class="w-full h-56 object-cover hover:scale-105 transition-transform duration-500"
-      />
+    <div class="relative overflow-hidden rounded-lg mb-4 bg-black/20">
+      <RouterLink :to="`/products/${product.id}`" class="block cursor-pointer">
+        <img
+          :src="product.image_url"
+          :alt="product.name"
+          class="w-full h-56 object-cover hover:scale-105 transition-transform duration-500"
+        />
+      </RouterLink>
       <div v-if="product.featured" class="absolute top-3 right-3 px-4 py-1.5 rounded-full bg-gradient-to-r from-neon-cyan to-plasma-purple text-white text-xs font-bold shadow-xl border border-white/20 backdrop-blur-sm uppercase tracking-wider">
         Featured
       </div>
@@ -17,7 +19,24 @@
       <div v-else-if="product.stock_quantity < 10" class="absolute top-3 left-3 px-4 py-1.5 rounded-full bg-amber-500 text-black text-xs font-bold shadow-xl border border-amber-300/50 backdrop-blur-sm uppercase tracking-wider pulse-glow">
         LOW STOCK!
       </div>
-    </RouterLink>
+
+      <!-- Comparison Checkbox (Spacecraft only) -->
+      <label
+        v-if="product.category === 'spacecraft'"
+        class="absolute bottom-3 right-3 flex items-center gap-2 glass px-3 py-2 rounded-lg cursor-pointer hover:bg-white/10 transition-all"
+        :class="{ 'border-neon-cyan border-2': comparisonStore.isSelected(product.id) }"
+        @click.stop
+      >
+        <input
+          type="checkbox"
+          :checked="comparisonStore.isSelected(product.id)"
+          @change="toggleComparison"
+          :disabled="!comparisonStore.canAddMore && !comparisonStore.isSelected(product.id)"
+          class="w-4 h-4 rounded accent-neon-cyan cursor-pointer"
+        />
+        <span class="text-xs text-white font-semibold">Compare</span>
+      </label>
+    </div>
 
     <!-- Product Info -->
     <div class="space-y-3 flex-1 flex flex-col">
@@ -74,6 +93,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
 import { useCartStore } from '@/stores/cart';
+import { useComparisonStore } from '@/stores/comparison';
 import type { Product } from '@/types';
 
 const props = defineProps<{
@@ -81,6 +101,7 @@ const props = defineProps<{
 }>();
 
 const cartStore = useCartStore();
+const comparisonStore = useComparisonStore();
 
 function formatPrice(price: number): string {
   return price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -90,5 +111,9 @@ function addToCart() {
   if (props.product.stock_quantity > 0) {
     cartStore.addToCart(props.product, 1);
   }
+}
+
+function toggleComparison() {
+  comparisonStore.toggleComparison(props.product.id);
 }
 </script>
