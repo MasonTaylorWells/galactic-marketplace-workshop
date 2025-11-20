@@ -24,6 +24,67 @@
           <RouterLink v-if="userStore.isAdmin" to="/admin" class="text-white/80 hover:text-white transition-colors">Admin</RouterLink>
         </nav>
 
+        <!-- Search -->
+        <div class="hidden md:block relative flex-1 max-w-md mx-8" ref="searchContainer">
+          <div class="relative">
+            <input
+              v-model="searchQuery"
+              @input="onSearchInput"
+              @focus="showSuggestions = true"
+              type="text"
+              placeholder="Search products..."
+              class="w-full glass px-4 py-2.5 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-neon-cyan/40 transition-all"
+            />
+            <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <!-- Autocomplete Dropdown -->
+          <div
+            v-if="showSuggestions && (suggestions.length > 0 || (searchQuery.length > 0 && !isLoading))"
+            class="absolute top-full mt-2 w-full glass-card rounded-lg overflow-hidden shadow-2xl border border-neon-cyan/20 max-h-96 overflow-y-auto"
+          >
+            <!-- Loading State -->
+            <div v-if="isLoading" class="px-4 py-6 text-center text-white/60">
+              <div class="inline-block w-5 h-5 border-2 border-neon-cyan/30 border-t-neon-cyan rounded-full animate-spin"></div>
+              <p class="mt-2 text-sm">Searching...</p>
+            </div>
+
+            <!-- Suggestions -->
+            <div v-else-if="suggestions.length > 0">
+              <button
+                v-for="suggestion in suggestions"
+                :key="suggestion.id"
+                @click="navigateToProduct(suggestion.id)"
+                class="w-full flex items-center space-x-3 px-4 py-3 hover:bg-white/10 transition-colors text-left border-b border-white/5 last:border-b-0"
+              >
+                <img
+                  :src="suggestion.image_url"
+                  :alt="suggestion.name"
+                  class="w-12 h-12 object-cover rounded-lg ring-1 ring-white/20"
+                />
+                <div class="flex-1 min-w-0">
+                  <h4 class="text-white font-medium truncate">{{ suggestion.name }}</h4>
+                  <p class="text-white/60 text-sm capitalize">{{ suggestion.category.replace('-', ' ') }}</p>
+                </div>
+                <div class="text-neon-cyan font-semibold text-sm">
+                  ${{ suggestion.price.toLocaleString() }}
+                </div>
+              </button>
+            </div>
+
+            <!-- No Results -->
+            <div v-else class="px-4 py-6 text-center text-white/60">
+              <svg class="w-12 h-12 mx-auto mb-2 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p class="text-sm">No products found</p>
+              <p class="text-xs text-white/40 mt-1">Try a different search term</p>
+            </div>
+          </div>
+        </div>
+
         <!-- Actions -->
         <div class="flex items-center space-x-4">
           <!-- Cart -->
@@ -57,10 +118,80 @@
 </template>
 
 <script setup lang="ts">
-import { RouterLink } from 'vue-router';
+import { ref, onMounted, onUnmounted } from 'vue';
+import { RouterLink, useRouter } from 'vue-router';
 import { useUserStore } from '@/stores/user';
 import { useCartStore } from '@/stores/cart';
+import { productsAPI } from '@/api/products';
+import type { ProductSuggestion } from '@/types';
 
+const router = useRouter();
 const userStore = useUserStore();
 const cartStore = useCartStore();
+
+// Search state
+const searchQuery = ref('');
+const suggestions = ref<ProductSuggestion[]>([]);
+const showSuggestions = ref(false);
+const isLoading = ref(false);
+const searchContainer = ref<HTMLElement | null>(null);
+let debounceTimeout: number | null = null;
+
+// Debounced search input handler
+const onSearchInput = () => {
+  // Clear previous timeout
+  if (debounceTimeout) {
+    clearTimeout(debounceTimeout);
+  }
+
+  // If query is empty, clear suggestions
+  if (searchQuery.value.trim().length === 0) {
+    suggestions.value = [];
+    isLoading.value = false;
+    return;
+  }
+
+  // Set loading state
+  isLoading.value = true;
+
+  // Debounce: wait 300ms after user stops typing
+  debounceTimeout = window.setTimeout(async () => {
+    try {
+      const response = await productsAPI.searchProducts(searchQuery.value.trim());
+      suggestions.value = response.suggestions;
+    } catch (error) {
+      console.error('Search error:', error);
+      suggestions.value = [];
+    } finally {
+      isLoading.value = false;
+    }
+  }, 300);
+};
+
+// Navigate to product detail page
+const navigateToProduct = (productId: number) => {
+  showSuggestions.value = false;
+  searchQuery.value = '';
+  suggestions.value = [];
+  router.push({ name: 'product-detail', params: { id: productId } });
+};
+
+// Click outside handler to close dropdown
+const handleClickOutside = (event: MouseEvent) => {
+  if (searchContainer.value && !searchContainer.value.contains(event.target as Node)) {
+    showSuggestions.value = false;
+  }
+};
+
+// Setup click outside listener
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside);
+});
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside);
+  if (debounceTimeout) {
+    clearTimeout(debounceTimeout);
+  }
+});
 </script>

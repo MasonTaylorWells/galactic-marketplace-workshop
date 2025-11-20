@@ -116,3 +116,29 @@ export const updateStock = (req: Request, res: Response) => {
     res.status(500).json({ error: 'Failed to update stock' });
   }
 };
+
+export const searchSuggestions = (req: Request, res: Response) => {
+  try {
+    const { q } = req.query;
+
+    if (!q || typeof q !== 'string') {
+      return res.json({ suggestions: [] });
+    }
+
+    const searchTerm = `%${q}%`;
+    const query = `
+      SELECT id, name, category, price, image_url
+      FROM products
+      WHERE name LIKE ? OR description LIKE ? OR manufacturer LIKE ?
+      ORDER BY featured DESC, rating DESC
+      LIMIT 8
+    `;
+
+    const suggestions = db.prepare(query).all(searchTerm, searchTerm, searchTerm);
+
+    res.json({ suggestions });
+  } catch (error) {
+    console.error('Search suggestions error:', error);
+    res.status(500).json({ error: 'Failed to fetch suggestions' });
+  }
+};
