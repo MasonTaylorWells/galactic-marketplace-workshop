@@ -10,7 +10,13 @@
       <div v-if="product.featured" class="absolute top-3 right-3 px-4 py-1.5 rounded-full bg-gradient-to-r from-neon-cyan to-plasma-purple text-white text-xs font-bold shadow-xl border border-white/20 backdrop-blur-sm uppercase tracking-wider">
         Featured
       </div>
-      <!-- NOTE: Low stock badges will be added here in workshop Task #2 -->
+      <!-- Low Stock Badges -->
+      <div v-if="product.stock_quantity === 0" class="absolute top-3 left-3 px-4 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold shadow-xl border border-red-400/50 backdrop-blur-sm uppercase tracking-wider animate-pulse">
+        OUT OF STOCK
+      </div>
+      <div v-else-if="product.stock_quantity < 10" class="absolute top-3 left-3 px-4 py-1.5 rounded-full bg-amber-500 text-black text-xs font-bold shadow-xl border border-amber-300/50 backdrop-blur-sm uppercase tracking-wider pulse-glow">
+        LOW STOCK!
+      </div>
     </RouterLink>
 
     <!-- Product Info -->

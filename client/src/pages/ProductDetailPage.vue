@@ -55,6 +55,18 @@
 
           <!-- Stock Status -->
           <div>
+            <!-- Prominent Low Stock Warning Banner -->
+            <div v-if="product.stock_quantity === 0" class="mb-4 px-6 py-3 rounded-lg bg-red-600/20 border-2 border-red-500 backdrop-blur-sm animate-pulse">
+              <p class="text-red-400 font-bold text-center uppercase tracking-wider">
+                ⚠️ OUT OF STOCK
+              </p>
+            </div>
+            <div v-else-if="product.stock_quantity < 10" class="mb-4 px-6 py-3 rounded-lg bg-amber-500/20 border-2 border-amber-400 backdrop-blur-sm pulse-glow">
+              <p class="text-amber-400 font-bold text-center uppercase tracking-wider">
+                ⚡ LOW STOCK! Only {{ product.stock_quantity }} left!
+              </p>
+            </div>
+
             <p class="text-white/70">
               <span class="font-semibold">Stock:</span>
               <span :class="product.stock_quantity > 0 ? 'text-green-400' : 'text-red-400'" class="ml-2">
