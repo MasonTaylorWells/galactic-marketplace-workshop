@@ -51,11 +51,6 @@
           </div>
         </div>
 
-        <!-- Note: Filtering is intentionally incomplete -->
-        <p class="text-yellow-400 text-sm mb-4 p-3 bg-yellow-500/10 rounded border border-yellow-500/20">
-          Note: Product filtering is not yet implemented. This will be completed in Workshop Task #3.
-        </p>
-
         <!-- Loading -->
         <div v-if="adminStore.loading" class="flex justify-center py-12">
           <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-neon-cyan"></div>
@@ -77,7 +72,7 @@
             </thead>
             <tbody>
               <tr
-                v-for="product in adminStore.products"
+                v-for="product in adminStore.filteredProducts"
                 :key="product.id"
                 class="border-b border-white/5 hover:bg-white/5 transition-colors"
               >

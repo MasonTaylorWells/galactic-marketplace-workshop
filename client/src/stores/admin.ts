@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { ordersAPI } from '@/api/orders';
 import { productsAPI } from '@/api/products';
 import type { Order, Product } from '@/types';
@@ -70,12 +70,41 @@ export const useAdminStore = defineStore('admin', () => {
 
   function updateFilters(newFilters: Partial<typeof filters.value>) {
     filters.value = { ...filters.value, ...newFilters };
-    // Note: Actual filtering logic is intentionally incomplete for workshop task
   }
+
+  // Computed property to filter products based on current filters
+  const filteredProducts = computed(() => {
+    let filtered = products.value;
+
+    // Filter by category
+    if (filters.value.category !== 'all') {
+      filtered = filtered.filter(product => product.category === filters.value.category);
+    }
+
+    // Filter by stock status
+    if (filters.value.stockStatus !== 'all') {
+      filtered = filtered.filter(product => {
+        const stock = product.stock_quantity;
+        switch (filters.value.stockStatus) {
+          case 'in-stock':
+            return stock > 10;
+          case 'low-stock':
+            return stock > 0 && stock <= 10;
+          case 'out-of-stock':
+            return stock === 0;
+          default:
+            return true;
+        }
+      });
+    }
+
+    return filtered;
+  });
 
   return {
     orders,
     products,
+    filteredProducts,
     filters,
     loading,
     error,
